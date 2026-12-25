@@ -1,0 +1,21 @@
+node_modules/
+frontend/node_modules/
+
+# Environment and secrets
+.env
+.env.*
+!.env.example
+
+# Build output and caches
+dist/
+frontend/dist/
+.angular/
+frontend/.angular/
+coverage/
+frontend/coverage/
+
+# Local tooling
+*.log
+.DS_Store
+Thumbs.db
+.vscode/*.log
