@@ -1,0 +1,871 @@
+<div class="app-shell">
+  <!-- TOP NAVIGATION BAR -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 2L19 7v10l-7 5-7-5V7l7-5z" />
+            <path d="M9 12l2 2 4-4" />
+          </svg>
+        </div>
+        <div class="brand-text">
+          <span class="brand-name">CareerPath AI</span>
+          <span class="brand-sub">Career Intelligence</span>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        @if (assessmentResult()) {
+          <button type="button" class="btn btn-ghost btn-sm no-print" (click)="printReport()">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="6 9 6 2 18 2 18 9" />
+              <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2" />
+              <rect x="6" y="14" width="12" height="8" />
+            </svg>
+            Export PDF
+          </button>
+          <button type="button" class="btn btn-primary btn-sm no-print" (click)="resetAssessment()">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" />
+              <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z" />
+            </svg>
+            New Assessment
+          </button>
+        } @else {
+          <span class="status-pill">
+            <span class="status-dot"></span>
+            Local AI · Private
+          </span>
+        }
+      </div>
+    </div>
+  </header>
+
+  <main class="main-content">
+    @if (assessmentResult(); as result) {
+      <!-- ==================================================== -->
+      <!-- ASSESSMENT INTELLIGENCE DASHBOARD                    -->
+      <!-- ==================================================== -->
+      <div class="report-container">
+
+        <!-- EXECUTIVE HERO -->
+        <section class="hero-card">
+          <div class="hero-glow" aria-hidden="true"></div>
+          <div class="hero-content">
+            <div class="hero-meta-top">
+              <span class="hero-badge">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                  <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
+                </svg>
+                AI Career Intelligence Report
+              </span>
+              @if (generatedAt()) {
+                <span class="hero-date">Generated {{ generatedAt() }}</span>
+              }
+            </div>
+
+            <h1 class="hero-title">
+              {{ result.currentAssessment?.careerPosition || submittedProfile()?.currentRole || 'Your Career Assessment' }}
+            </h1>
+
+            @if (result.currentAssessment?.summary) {
+              <p class="hero-summary">{{ result.currentAssessment?.summary }}</p>
+            }
+
+            <!-- Profile snapshot strip -->
+            <div class="hero-stats-strip">
+              <div class="hero-stat">
+                <span class="hero-stat-label">Current Role</span>
+                <span class="hero-stat-value">{{ submittedProfile()?.currentRole || '—' }}</span>
+              </div>
+              <div class="hero-divider" aria-hidden="true"></div>
+              <div class="hero-stat">
+                <span class="hero-stat-label">Experience</span>
+                <span class="hero-stat-value">{{ formatExperience(submittedProfile()?.experience) }}</span>
+              </div>
+              <div class="hero-divider" aria-hidden="true"></div>
+              <div class="hero-stat">
+                <span class="hero-stat-label">Goal</span>
+                <span class="hero-stat-value">{{ submittedProfile()?.careerGoal || 'Stay Future-Ready' }}</span>
+              </div>
+              <div class="hero-divider" aria-hidden="true"></div>
+              <div class="hero-stat">
+                <span class="hero-stat-label">Report Confidence</span>
+                <span
+                  class="confidence-chip"
+                  [class]="'confidence-chip tone-' + normalizeLevel(result.confidenceAndUncertainty?.overallConfidence)">
+                  {{ result.confidenceAndUncertainty?.overallConfidence || 'Moderate' }}
+                </span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- KPI BENTO STRIP -->
+        <section class="kpi-grid" aria-label="Assessment key metrics">
+          <div class="kpi-card">
+            <div class="kpi-header">
+              <span class="kpi-label">Skill Strengths</span>
+              <span class="kpi-icon kpi-icon-blue" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M12 20V10" />
+                  <path d="M18 20V4" />
+                  <path d="M6 20v-4" />
+                </svg>
+              </span>
+            </div>
+            <div class="kpi-value">{{ skillStrengthCount() }}</div>
+            <div class="kpi-sub">
+              @if (highImportanceSkillsCount() > 0) {
+                <strong>{{ highImportanceSkillsCount() }}</strong> high-impact &middot; {{ transferableSkillCount() }} transferable
+              } @else {
+                {{ transferableSkillCount() }} transferable skills identified
+              }
+            </div>
+          </div>
+
+          <div class="kpi-card">
+            <div class="kpi-header">
+              <span class="kpi-label">Automation Exposure</span>
+              <span class="kpi-icon kpi-icon-amber" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+                </svg>
+              </span>
+            </div>
+            <div class="kpi-value">{{ automationStats().total }}</div>
+            <div class="mini-segment-bar" role="img" [attr.aria-label]="'High: ' + automationStats().high + ', Medium: ' + automationStats().medium + ', Low: ' + automationStats().low">
+              @if (automationStats().highPct > 0) {
+                <span class="seg-high" [style.width.%]="automationStats().highPct"></span>
+              }
+              @if (automationStats().mediumPct > 0) {
+                <span class="seg-medium" [style.width.%]="automationStats().mediumPct"></span>
+              }
+              @if (automationStats().lowPct > 0) {
+                <span class="seg-low" [style.width.%]="automationStats().lowPct"></span>
+              }
+            </div>
+            <div class="kpi-sub">
+              <span class="dot-text dot-high">{{ automationStats().high }} High</span>
+              <span class="dot-text dot-med">{{ automationStats().medium }} Med</span>
+              <span class="dot-text dot-low">{{ automationStats().low }} Low</span>
+            </div>
+          </div>
+
+          <div class="kpi-card">
+            <div class="kpi-header">
+              <span class="kpi-label">Career Paths</span>
+              <span class="kpi-icon kpi-icon-teal" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="12" cy="12" r="10" />
+                  <polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76" />
+                </svg>
+              </span>
+            </div>
+            <div class="kpi-value">{{ careerPathCount() }}</div>
+            <div class="kpi-sub">
+              <strong>{{ skillGapCount() }}</strong> skill {{ skillGapCount() === 1 ? 'gap' : 'gaps' }} mapped to close
+            </div>
+          </div>
+
+          <div class="kpi-card">
+            <div class="kpi-header">
+              <span class="kpi-label">Learning Budget</span>
+              <span class="kpi-icon kpi-icon-indigo" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="12" cy="12" r="10" />
+                  <polyline points="12 6 12 12 16 14" />
+                </svg>
+              </span>
+            </div>
+            <div class="kpi-value">{{ submittedProfile()?.weeklyLearningHours ?? 0 }}<span class="kpi-unit">h/wk</span></div>
+            <div class="kpi-sub">
+              ~<strong>{{ annualLearningHours() }}</strong> hrs/yr across {{ roadmapPhaseCount() }} roadmap phases
+            </div>
+          </div>
+        </section>
+
+        <section class="panel-card salary-panel">
+          @if (result.salaryOutlook; as salary) {
+            <div class="section-header section-header-wrap">
+              <div class="section-title-group">
+                <span class="section-eyebrow">Estimated Compensation</span>
+                <h2>Monthly Salary Outlook</h2>
+              </div>
+              <span
+                class="level-badge"
+                [class]="'level-badge badge-positive-' + normalizeLevel(salary.confidence)">
+                {{ salary.confidence || 'Low' }} confidence
+              </span>
+            </div>
+
+            <p class="salary-context">
+              Based on the {{ submittedProfile()?.marketLocation || 'provided market' }} market
+              @if (submittedProfile()?.industry) {
+                in {{ submittedProfile()?.industry }}
+              }
+              · gross monthly pay in {{ salary.currencyCode || 'local currency' }}.
+            </p>
+
+            <div class="salary-comparison">
+              <article class="salary-estimate">
+                <span class="micro-label">Current skills &amp; role</span>
+                <strong class="salary-average">
+                  {{ formatMonthlySalary(salary.currentProfile?.average, salary.currencyCode) }}
+                  <span>/ month average</span>
+                </strong>
+                <span class="salary-range">
+                  Range: {{ formatMonthlySalary(salary.currentProfile?.low, salary.currencyCode) }}
+                  – {{ formatMonthlySalary(salary.currentProfile?.high, salary.currencyCode) }}
+                </span>
+              </article>
+
+              <article class="salary-estimate salary-estimate-target">
+                <span class="micro-label">After learning your target skills</span>
+                <strong class="salary-average">
+                  {{ formatMonthlySalary(salary.afterLearning?.average, salary.currencyCode) }}
+                  <span>/ month average</span>
+                </strong>
+                <span class="salary-range">
+                  Range: {{ formatMonthlySalary(salary.afterLearning?.low, salary.currencyCode) }}
+                  – {{ formatMonthlySalary(salary.afterLearning?.high, salary.currencyCode) }}
+                </span>
+                @if (salary.targetRole || salary.learningTimeframe) {
+                  <span class="salary-target">
+                    {{ salary.targetRole || 'Target role' }}
+                    @if (salary.learningTimeframe) {
+                      · {{ salary.learningTimeframe }}
+                    }
+                  </span>
+                }
+              </article>
+            </div>
+
+            <p class="salary-disclaimer">
+              {{ salary.basis || 'These are approximate AI-generated market estimates, not verified salary data or a guarantee of future earnings.' }}
+            </p>
+            @if ((salary.caveats?.length ?? 0) > 0) {
+              <ul class="salary-caveats">
+                @for (caveat of salary.caveats ?? []; track $index) {
+                  <li>{{ caveat }}</li>
+                }
+              </ul>
+            }
+          } @else {
+            <div class="section-title-group">
+              <span class="section-eyebrow">Estimated Compensation</span>
+              <h2>Monthly Salary Outlook</h2>
+            </div>
+            <p class="salary-disclaimer" role="status">
+              No salary estimate was returned. Restart the API server and generate a new report.
+            </p>
+          }
+        </section>
+
+        <!-- VIEW FILTER TABS -->
+        <nav class="report-tabs no-print" aria-label="Report sections">
+          @for (tab of reportTabs; track tab.id) {
+            <button
+              type="button"
+              class="tab-pill"
+              [class.active]="activeTab() === tab.id"
+              (click)="setActiveTab(tab.id)">
+              {{ tab.label }}
+            </button>
+          }
+        </nav>
+
+        <!-- KEY OBSERVATIONS -->
+        @if (activeTab() === 'all' && (result.currentAssessment?.keyObservations?.length ?? 0) > 0) {
+          <section class="panel-card observations-card">
+            <div class="section-header">
+              <div class="section-title-group">
+                <span class="section-eyebrow">Executive Snapshot</span>
+                <h2>Key Observations</h2>
+              </div>
+            </div>
+            <div class="observations-grid">
+              @for (item of result.currentAssessment?.keyObservations ?? []; track $index) {
+                <div class="observation-item">
+                  <span class="obs-number">{{ padNumber($index) }}</span>
+                  <p>{{ item }}</p>
+                </div>
+              }
+            </div>
+          </section>
+        }
+
+        <!-- SKILLS & RISK SECTION -->
+        @if (showSection('skills')) {
+          <!-- Skill Strengths + Transferable Skills -->
+          <div class="bento-two-col">
+            <section class="panel-card">
+              <div class="section-header">
+                <div class="section-title-group">
+                  <span class="section-eyebrow">Competitive Edge</span>
+                  <h2>Skill Strengths</h2>
+                </div>
+                <span class="count-badge">{{ skillStrengthCount() }}</span>
+              </div>
+
+              <div class="card-stack">
+                @for (item of result.skillStrengths ?? []; track $index) {
+                  <article class="skill-card">
+                    <div class="item-top-row">
+                      <h3>{{ item.skill }}</h3>
+                      <span
+                        class="level-badge"
+                        [class]="'level-badge badge-positive-' + normalizeLevel(item.importance)">
+                        {{ item.importance || 'Core' }}
+                      </span>
+                    </div>
+                    <div class="meter-track" aria-hidden="true">
+                      <div
+                        class="meter-fill meter-blue"
+                        [style.width.%]="levelMeterPercent(item.importance)">
+                      </div>
+                    </div>
+                    <p class="item-desc">{{ item.relevance }}</p>
+                  </article>
+                } @empty {
+                  <p class="empty-note">No specific skill strengths returned.</p>
+                }
+              </div>
+            </section>
+
+            <section class="panel-card">
+              <div class="section-header">
+                <div class="section-title-group">
+                  <span class="section-eyebrow">Leverage Elsewhere</span>
+                  <h2>Transferable Skills</h2>
+                </div>
+                <span class="count-badge">{{ transferableSkillCount() }}</span>
+              </div>
+
+              <div class="card-stack">
+                @for (item of result.transferableSkills ?? []; track $index) {
+                  <article class="transfer-card">
+                    <div class="transfer-head">
+                      <span class="transfer-dot" aria-hidden="true"></span>
+                      <h3>{{ item.skill }}</h3>
+                    </div>
+                    @if ((item.potentialApplications?.length ?? 0) > 0) {
+                      <div class="chip-group">
+                        @for (app of item.potentialApplications ?? []; track $index) {
+                          <span class="chip chip-soft">{{ app }}</span>
+                        }
+                      </div>
+                    }
+                  </article>
+                } @empty {
+                  <p class="empty-note">No transferable skills listed in this report.</p>
+                }
+              </div>
+            </section>
+          </div>
+
+          <!-- Automation Exposure Matrix -->
+          <section class="panel-card">
+            <div class="section-header section-header-wrap">
+              <div class="section-title-group">
+                <span class="section-eyebrow">AI Impact Assessment</span>
+                <h2>Automation Exposure</h2>
+              </div>
+              <div class="exposure-legend">
+                <span class="legend-item"><i class="leg-dot seg-high"></i> High Risk</span>
+                <span class="legend-item"><i class="leg-dot seg-medium"></i> Medium</span>
+                <span class="legend-item"><i class="leg-dot seg-low"></i> Low Risk</span>
+              </div>
+            </div>
+
+            @if (automationStats().total > 0) {
+              <div class="exposure-overview-bar" aria-hidden="true">
+                @if (automationStats().highPct > 0) {
+                  <div class="exp-bar-part seg-high" [style.width.%]="automationStats().highPct">
+                    @if (automationStats().highPct >= 14) { {{ automationStats().highPct }}% }
+                  </div>
+                }
+                @if (automationStats().mediumPct > 0) {
+                  <div class="exp-bar-part seg-medium" [style.width.%]="automationStats().mediumPct">
+                    @if (automationStats().mediumPct >= 14) { {{ automationStats().mediumPct }}% }
+                  </div>
+                }
+                @if (automationStats().lowPct > 0) {
+                  <div class="exp-bar-part seg-low" [style.width.%]="automationStats().lowPct">
+                    @if (automationStats().lowPct >= 14) { {{ automationStats().lowPct }}% }
+                  </div>
+                }
+              </div>
+            }
+
+            <div class="exposure-grid">
+              @for (item of result.automationExposure ?? []; track $index) {
+                <article
+                  class="exposure-card"
+                  [class]="'exposure-card risk-' + normalizeLevel(item.exposure)">
+                  <div class="item-top-row">
+                    <h3>{{ item.workArea }}</h3>
+                    <span
+                      class="level-badge"
+                      [class]="'level-badge badge-risk-' + normalizeLevel(item.exposure)">
+                      {{ item.exposure || 'Unknown' }} Exposure
+                    </span>
+                  </div>
+                  <p class="item-desc">{{ item.reason }}</p>
+                  @if (item.recommendedAction) {
+                    <div class="action-callout">
+                      <span class="action-label">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                          <polyline points="9 18 15 12 9 6" />
+                        </svg>
+                        Recommended Action
+                      </span>
+                      <p>{{ item.recommendedAction }}</p>
+                    </div>
+                  }
+                </article>
+              } @empty {
+                <p class="empty-note">No automation exposure items returned.</p>
+              }
+            </div>
+          </section>
+        }
+
+        <!-- CAREER PATHS & GAPS SECTION -->
+        @if (showSection('paths')) {
+          <!-- Future Career Paths -->
+          <section class="panel-card">
+            <div class="section-header">
+              <div class="section-title-group">
+                <span class="section-eyebrow">Strategic Direction</span>
+                <h2>Future Career Paths</h2>
+              </div>
+              <span class="count-badge">{{ careerPathCount() }}</span>
+            </div>
+
+            <div class="paths-grid">
+              @for (item of result.futureCareerPaths ?? []; track $index) {
+                <article class="path-card">
+                  <div class="path-card-header">
+                    <span class="path-rank">Path {{ padNumber($index) }}</span>
+                    <span
+                      class="level-badge"
+                      [class]="'level-badge badge-positive-' + normalizeLevel(item.confidence)">
+                      {{ item.confidence || 'Medium' }} Confidence
+                    </span>
+                  </div>
+
+                  <h3 class="path-title">{{ item.role }}</h3>
+
+                  @if (item.timeHorizon) {
+                    <div class="horizon-pill">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <rect x="3" y="4" width="18" height="18" rx="2" ry="2" />
+                        <line x1="16" y1="2" x2="16" y2="6" />
+                        <line x1="8" y1="2" x2="8" y2="6" />
+                        <line x1="3" y1="10" x2="21" y2="10" />
+                      </svg>
+                      Horizon: {{ item.timeHorizon }}
+                    </div>
+                  }
+
+                  <p class="item-desc">{{ item.fit }}</p>
+
+                  @if ((item.requiredSkills?.length ?? 0) > 0) {
+                    <div class="path-skills">
+                      <span class="micro-label">Required Skills</span>
+                      <div class="chip-group">
+                        @for (skill of item.requiredSkills ?? []; track $index) {
+                          <span class="chip chip-outline">{{ skill }}</span>
+                        }
+                      </div>
+                    </div>
+                  }
+                </article>
+              } @empty {
+                <p class="empty-note">No future career paths returned.</p>
+              }
+            </div>
+          </section>
+
+          <!-- Skill Gaps + Learning Priorities -->
+          <div class="bento-two-col">
+            <section class="panel-card">
+              <div class="section-header">
+                <div class="section-title-group">
+                  <span class="section-eyebrow">What to Close</span>
+                  <h2>Skill Gaps</h2>
+                </div>
+                <span class="count-badge">{{ skillGapCount() }}</span>
+              </div>
+
+              <div class="card-stack">
+                @for (item of result.skillGaps ?? []; track $index) {
+                  <article class="gap-card">
+                    <div class="item-top-row">
+                      <h3>{{ item.skill }}</h3>
+                      <span
+                        class="level-badge"
+                        [class]="'level-badge badge-risk-' + normalizeLevel(item.importance)">
+                        {{ item.importance || 'Medium' }}
+                      </span>
+                    </div>
+                    <p class="item-desc">{{ item.reason }}</p>
+                  </article>
+                } @empty {
+                  <p class="empty-note">No skill gaps identified.</p>
+                }
+              </div>
+            </section>
+
+            <section class="panel-card">
+              <div class="section-header">
+                <div class="section-title-group">
+                  <span class="section-eyebrow">Focus Order</span>
+                  <h2>Learning Priorities</h2>
+                </div>
+                <span class="count-badge">{{ result.learningPriorities?.length ?? 0 }}</span>
+              </div>
+
+              <div class="card-stack">
+                @for (item of result.learningPriorities ?? []; track $index) {
+                  <article class="priority-card">
+                    <span class="priority-index">{{ padNumber($index) }}</span>
+                    <div class="priority-body">
+                      <div class="item-top-row">
+                        <h3>{{ item.skill }}</h3>
+                        <span
+                          class="level-badge"
+                          [class]="'level-badge badge-risk-' + normalizeLevel(item.priority)">
+                          {{ item.priority || 'Medium' }}
+                        </span>
+                      </div>
+                      <p class="item-desc">{{ item.reason }}</p>
+                    </div>
+                  </article>
+                } @empty {
+                  <p class="empty-note">No learning priorities returned.</p>
+                }
+              </div>
+            </section>
+          </div>
+        }
+
+        <!-- 12-MONTH ROADMAP -->
+        @if (showSection('roadmap')) {
+          <section class="panel-card roadmap-panel">
+            <div class="section-header section-header-wrap">
+              <div class="section-title-group">
+                <span class="section-eyebrow">Execution Plan</span>
+                <h2>12-Month Roadmap</h2>
+              </div>
+              <span class="roadmap-budget-pill">
+                Tailored to {{ submittedProfile()?.weeklyLearningHours ?? 0 }} hrs/week (~{{ annualLearningHours() }} hrs total)
+              </span>
+            </div>
+
+            <div class="timeline">
+              @for (item of result['12MonthRoadmap'] ?? []; track $index) {
+                <article class="timeline-item">
+                  <div class="timeline-rail" aria-hidden="true">
+                    <span class="timeline-node">{{ $index + 1 }}</span>
+                    @if (!$last) {
+                      <span class="timeline-line"></span>
+                    }
+                  </div>
+                  <div class="timeline-card">
+                    <div class="timeline-card-head">
+                      <span class="period-pill">{{ item.period }}</span>
+                      <h3>{{ item.focus }}</h3>
+                    </div>
+
+                    @if ((item.topics?.length ?? 0) > 0) {
+                      <div class="timeline-topics">
+                        <span class="micro-label">Core Topics</span>
+                        <div class="chip-group">
+                          @for (topic of item.topics ?? []; track $index) {
+                            <span class="chip chip-blue">{{ topic }}</span>
+                          }
+                        </div>
+                      </div>
+                    }
+
+                    @if (item.practicalProject) {
+                      <div class="project-showcase">
+                        <div class="project-icon" aria-hidden="true">
+                          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z" />
+                          </svg>
+                        </div>
+                        <div class="project-body">
+                          <span class="micro-label">Hands-On Practical Project</span>
+                          <p>{{ item.practicalProject }}</p>
+                        </div>
+                      </div>
+                    }
+                  </div>
+                </article>
+              } @empty {
+                <p class="empty-note">No roadmap phases returned.</p>
+              }
+            </div>
+          </section>
+        }
+
+        <!-- MARKET EVIDENCE & CONFIDENCE -->
+        @if (showSection('evidence')) {
+          <div class="bento-two-col evidence-grid">
+            <section class="panel-card evidence-card">
+              <div class="section-header">
+                <div class="section-title-group">
+                  <span class="section-eyebrow">Data Transparency</span>
+                  <h2>Market Evidence</h2>
+                </div>
+                <span
+                  class="level-badge"
+                  [class]="result.marketEvidence?.evidenceAvailable ? 'level-badge badge-positive-high' : 'level-badge badge-neutral'">
+                  {{ result.marketEvidence?.evidenceAvailable ? 'Live Data Included' : 'Advisory Knowledge Only' }}
+                </span>
+              </div>
+              <p class="evidence-text">
+                {{ result.marketEvidence?.limitations || 'No live job-market data was provided with this assessment. Recommendations are grounded in general domain knowledge rather than verified real-time market demand.' }}
+              </p>
+            </section>
+
+            <section class="panel-card evidence-card">
+              <div class="section-header">
+                <div class="section-title-group">
+                  <span class="section-eyebrow">Reliability Notes</span>
+                  <h2>Confidence & Uncertainty</h2>
+                </div>
+                <span
+                  class="level-badge"
+                  [class]="'level-badge badge-positive-' + normalizeLevel(result.confidenceAndUncertainty?.overallConfidence)">
+                  {{ result.confidenceAndUncertainty?.overallConfidence || 'Moderate' }}
+                </span>
+              </div>
+
+              @if ((result.confidenceAndUncertainty?.assumptions?.length ?? 0) > 0) {
+                <div class="notes-block">
+                  <span class="micro-label">Assumptions</span>
+                  <ul class="clean-list">
+                    @for (note of result.confidenceAndUncertainty?.assumptions ?? []; track $index) {
+                      <li>{{ note }}</li>
+                    }
+                  </ul>
+                </div>
+              }
+
+              @if ((result.confidenceAndUncertainty?.uncertainties?.length ?? 0) > 0) {
+                <div class="notes-block">
+                  <span class="micro-label">Key Uncertainties</span>
+                  <ul class="clean-list list-muted">
+                    @for (note of result.confidenceAndUncertainty?.uncertainties ?? []; track $index) {
+                      <li>{{ note }}</li>
+                    }
+                  </ul>
+                </div>
+              }
+            </section>
+          </div>
+        }
+
+        <!-- BOTTOM ACTION BAR -->
+        <footer class="report-footer no-print">
+          <div class="footer-copy">
+            <h3>Want to explore a different scenario?</h3>
+            <p>Adjust your learning hours, target role, or skills and re-generate your assessment. Your previous inputs are preserved.</p>
+          </div>
+          <div class="footer-actions">
+            <button type="button" class="btn btn-secondary" (click)="printReport()">
+              Export PDF
+            </button>
+            <button type="button" class="btn btn-primary" (click)="resetAssessment()">
+              Edit Profile &amp; Re-run
+            </button>
+          </div>
+        </footer>
+
+      </div>
+
+    } @else {
+      <!-- ==================================================== -->
+      <!-- ASSESSMENT INTAKE WIZARD                             -->
+      <!-- ==================================================== -->
+      <div class="wizard-shell">
+        <div class="intake-hero">
+          <span class="intake-eyebrow">Powered by Local AI</span>
+          <h1>Map your next career move with clarity</h1>
+          <p>
+            Share your background, skills, and weekly learning capacity to receive a structured assessment of automation risk, target roles, and a practical 12-month roadmap.
+          </p>
+          <div class="feature-pills">
+            <span class="feature-pill">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+              Automation Risk Matrix
+            </span>
+            <span class="feature-pill">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg>
+              Realistic Career Paths
+            </span>
+            <span class="feature-pill">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+              12-Month Action Plan
+            </span>
+          </div>
+        </div>
+
+        <section class="wizard-card">
+          @if (isLoading()) {
+            <div class="loading-overlay" role="status" aria-live="polite">
+              <div class="loading-spinner" aria-hidden="true"></div>
+              <h2>Building your career intelligence report</h2>
+              <p class="loading-stage">{{ loadingStageText() }}</p>
+              <span class="loading-hint">Local inference typically takes 15–45 seconds</span>
+            </div>
+          }
+
+          <form [formGroup]="assessmentForm">
+            <mat-horizontal-stepper [linear]="true">
+
+              <!-- PROFILE -->
+              <mat-step label="Profile" [stepControl]="assessmentForm.controls.profile">
+                <div formGroupName="profile" class="step-body">
+                  <div class="step-heading">
+                    <h3>Professional Profile</h3>
+                    <p>Start with where you are today in your career.</p>
+                  </div>
+
+                  <div class="form-grid-two">
+                    <mat-form-field appearance="outline">
+                      <mat-label>Current Job Role</mat-label>
+                      <input matInput formControlName="currentRole" placeholder="e.g. Full Stack Developer">
+                      <mat-error>Current job role is required.</mat-error>
+                    </mat-form-field>
+
+                    <mat-form-field appearance="outline">
+                      <mat-label>Years of Experience</mat-label>
+                      <input matInput type="number" min="0" formControlName="yearsOfExperience">
+                      <mat-error>Enter valid years of experience.</mat-error>
+                    </mat-form-field>
+                  </div>
+
+                  <div class="form-grid-two">
+                    <mat-form-field appearance="outline">
+                      <mat-label>Country or Job Market</mat-label>
+                      <input matInput formControlName="marketLocation" placeholder="e.g. Bengaluru, India">
+                      <mat-hint>Required for locally relevant salary estimates.</mat-hint>
+                      <mat-error>Enter the country or job market.</mat-error>
+                    </mat-form-field>
+
+                    <mat-form-field appearance="outline">
+                      <mat-label>Industry (optional)</mat-label>
+                      <input matInput formControlName="industry" placeholder="e.g. Healthcare technology">
+                      <mat-hint>Helps tailor roles and compensation.</mat-hint>
+                    </mat-form-field>
+                  </div>
+                </div>
+
+                <div class="step-actions">
+                  <span></span>
+                  <button mat-flat-button color="primary" type="button" class="mat-action-btn" matStepperNext>
+                    Continue to Experience
+                  </button>
+                </div>
+              </mat-step>
+
+              <!-- EXPERIENCE -->
+              <mat-step label="Experience" [stepControl]="assessmentForm.controls.experience">
+                <div formGroupName="experience" class="step-body">
+                  <div class="step-heading">
+                    <h3>Skills &amp; Experience</h3>
+                    <p>List one item per line or separate with commas for the sharpest analysis.</p>
+                  </div>
+
+                  <mat-form-field appearance="outline">
+                    <mat-label>Technical &amp; Domain Skills</mat-label>
+                    <textarea matInput rows="4" formControlName="technicalSkills" placeholder="Node.js&#10;TypeScript&#10;System Design"></textarea>
+                    <mat-hint>Include languages, frameworks, tools, or leadership skills.</mat-hint>
+                    <mat-error>Technical skills are required.</mat-error>
+                  </mat-form-field>
+
+                  <mat-form-field appearance="outline">
+                    <mat-label>Projects &amp; Work Experience</mat-label>
+                    <textarea matInput rows="5" formControlName="projects" placeholder="Led a team of 5 engineers...&#10;Owned client architecture..."></textarea>
+                    <mat-hint>Highlight responsibilities, outcomes, and scope.</mat-hint>
+                    <mat-error>Project details are required.</mat-error>
+                  </mat-form-field>
+                </div>
+
+                <div class="step-actions">
+                  <button mat-button type="button" matStepperPrevious>Back</button>
+                  <button mat-flat-button color="primary" type="button" class="mat-action-btn" matStepperNext>
+                    Continue to Goals
+                  </button>
+                </div>
+              </mat-step>
+
+              <!-- GOALS -->
+              <mat-step label="Goals" [stepControl]="assessmentForm.controls.goals">
+                <div formGroupName="goals" class="step-body">
+                  <div class="step-heading">
+                    <h3>Future Career Goals</h3>
+                    <p>Tell us where you want to grow and how much time you can realistically invest.</p>
+                  </div>
+
+                  <mat-form-field appearance="outline">
+                    <mat-label>Skills or Domains You Want to Learn</mat-label>
+                    <textarea matInput rows="3" formControlName="learningGoals" placeholder="AI Agents&#10;Cybersecurity"></textarea>
+                    <mat-error>Learning goals are required.</mat-error>
+                  </mat-form-field>
+
+                  <div class="form-grid-goal">
+                    <mat-form-field appearance="outline">
+                      <mat-label>Primary Career Goal</mat-label>
+                      <textarea matInput rows="2" formControlName="careerGoal" placeholder="Move into staff engineering or higher compensation"></textarea>
+                      <mat-error>Career goal is required.</mat-error>
+                    </mat-form-field>
+
+                    <mat-form-field appearance="outline">
+                      <mat-label>Weekly Learning Hours</mat-label>
+                      <input matInput type="number" min="1" formControlName="weeklyLearningHours">
+                      <mat-hint>~{{ annualLearningHours() }} hrs / year</mat-hint>
+                      <mat-error>Enter at least one hour.</mat-error>
+                    </mat-form-field>
+                  </div>
+                </div>
+
+                <div class="step-actions">
+                  <button mat-button type="button" matStepperPrevious>Back</button>
+                  <button
+                    mat-flat-button
+                    color="primary"
+                    type="button"
+                    class="mat-action-btn generate-btn"
+                    [disabled]="isLoading()"
+                    (click)="submitAssessment()">
+                    {{ isLoading() ? 'Generating Assessment…' : 'Generate Career Report' }}
+                  </button>
+                </div>
+              </mat-step>
+
+            </mat-horizontal-stepper>
+
+            @if (errorMessage()) {
+              <div class="api-error" role="alert">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <circle cx="12" cy="12" r="10" />
+                  <line x1="12" y1="8" x2="12" y2="12" />
+                  <line x1="12" y1="16" x2="12.01" y2="16" />
+                </svg>
+                <span>{{ errorMessage() }}</span>
+                <button type="button" class="error-close" (click)="dismissError()" aria-label="Dismiss error">&times;</button>
+              </div>
+            }
+          </form>
+        </section>
+      </div>
+    }
+  </main>
+</div>
